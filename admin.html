@@ -85,7 +85,7 @@ function editItem(id){const a=items.find(x=>x.id===id);if(!a)return;editingId=id
 async function deleteItem(id){const a=items.find(x=>x.id===id);if(!a||!confirm('Hapus akun "'+a.title+'"? Tindakan ini tidak bisa dibatalkan.'))return;try{await api('DELETE',{id});await loadItems()}catch(e){alert(e.message)}}
 function resetForm(clearMessage=true){editingId=null;$('accountForm').reset();$('formHeading').textContent='Tambah Stok Akun.';$('saveBtn').textContent='+ TAMBAH AKUN';$('cancelEdit').classList.add('hidden');$('imagePreview').style.display='none';if(clearMessage)hideMessage($('formMessage'))}
 $('cancelEdit').addEventListener('click',()=>resetForm());$('resetBtn').addEventListener('click',()=>setTimeout(()=>resetForm(),0));
-$('image').addEventListener('input',updatePreview);function updatePreview(){const v=$('image').value.trim(),p=$('imagePreview');if(/^https?:\\/\\//i.test(v)){p.src=v;p.style.display='block'}else p.style.display='none'}
+$('image').addEventListener('input',updatePreview);function updatePreview(){const v=$('image').value.trim(),p=$('imagePreview');if(/^https?:\/\//i.test(v)){p.src=v;p.style.display='block'}else p.style.display='none'}
 $('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem(KEY);password='';showLogin()});
 if(password)showDashboard();else showLogin();
 </script>
