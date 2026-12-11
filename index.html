@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080614">
+<title>Vortex Account Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#04030c;--panel:rgba(18,14,38,.68);--panel2:rgba(26,20,52,.72);--purple:#a366ff;--purple2:#7136d9;--cyan:#62d2ff;--text:#f5f2ff;--muted:#9a95b8;--border:rgba(150,120,255,.22)}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}
+.galaxy{position:fixed;left:0;right:0;top:-12%;bottom:-12%;z-index:-2;overflow:hidden;will-change:transform;background:radial-gradient(ellipse 70% 50% at 82% 8%,rgba(120,60,230,.3),transparent 65%),radial-gradient(ellipse 60% 45% at 8% 88%,rgba(40,100,220,.22),transparent 65%),radial-gradient(ellipse 45% 35% at 55% 55%,rgba(190,70,190,.1),transparent 70%),linear-gradient(180deg,#05040f,#0a0719 55%,#060410)}
+.galaxy:before{content:"";position:absolute;top:50%;left:50%;width:190%;height:34%;transform:translate(-50%,-50%) rotate(-28deg);background:linear-gradient(90deg,transparent,rgba(110,70,220,.1),rgba(170,120,255,.17),rgba(90,120,240,.1),transparent);filter:blur(55px);animation:drift 40s ease-in-out infinite alternate}
+.galaxy:after{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 30% 30%,rgba(150,80,255,.12),transparent 35%),radial-gradient(circle at 75% 70%,rgba(60,150,255,.1),transparent 38%);filter:blur(40px);animation:nebula 55s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-50%,-50%) rotate(-26deg) translateX(3%)}}
+@keyframes nebula{to{transform:translate(2%,2%) scale(1.08)}}
+#starfield{position:fixed;left:0;top:-15%;width:100%;height:130%;z-index:-1;pointer-events:none;will-change:transform}
+a{color:inherit;text-decoration:none}button,input{font:inherit}
+.navbar{position:fixed;top:14px;left:0;right:0;z-index:99;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
+.nav-pill{pointer-events:auto;display:flex;align-items:center;padding:6px 15px;border-radius:999px;background:rgba(10,7,24,.62);backdrop-filter:blur(18px);border:1px solid rgba(160,120,255,.24);box-shadow:0 10px 40px #0007,0 0 30px #7846e52e;transition:padding .45s cubic-bezier(.4,0,.2,1)}
+.nav-pill.mini{padding:6px}
+.nav-extra{display:flex;align-items:center;white-space:nowrap;overflow:hidden;max-width:460px;opacity:1;transition:max-width .5s cubic-bezier(.4,0,.2,1),opacity .3s}
+.nav-pill.mini .nav-extra{max-width:0;opacity:0}
+.logo-icon{width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(135deg,#b67dff,#5a2ad0);display:grid;place-items:center;color:#fff;font:800 20px Outfit;box-shadow:0 0 24px #965aff66;cursor:pointer;user-select:none;transition:transform .15s}
+.logo-icon:active{transform:scale(.88)}
+.logo-text{font:800 15px Outfit;letter-spacing:.4px;margin-left:12px}.logo-text span,.footer-brand span{color:var(--purple)}
+.nav-links{display:flex;gap:5px;margin-left:22px}.nav-link{padding:9px 13px;border-radius:999px;font-size:12px;font-weight:600;color:#b9b4d4;transition:transform .15s,background .2s}.nav-link:hover{background:#9664ff2e;color:#fff}.nav-link:active{transform:scale(.92)}
+.container{max-width:1100px;padding:0 22px;margin:auto}
+.hero{padding:125px 0 42px}
+.hero h1{font:800 clamp(38px,7vw,68px)/1.03 Outfit;letter-spacing:-2px;margin-bottom:6px;text-shadow:0 0 40px #7846e559}
+.grad{background:linear-gradient(100deg,#d2b0ff,#8f5bff,#62d2ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:45px}
+.stat-card{background:linear-gradient(145deg,#1c16389e,#0e0b208c);border:1px solid var(--border);border-radius:14px;padding:19px;backdrop-filter:blur(10px)}
+.stat-label{font-size:10px;color:var(--muted);letter-spacing:.8px;margin-bottom:10px}.stat-value{font:800 23px Outfit}.stat-value span{color:var(--purple)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.section-title{font:700 24px Outfit}.section-title .hl{color:var(--purple)}.section-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.category-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.category-btn{padding:13px 9px;border-radius:11px;border:1px solid #ffffff1a;background:#14102a99;color:#aaa4c4;font-size:10px;font-weight:800;letter-spacing:.3px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+.category-btn:hover{border-color:#a56eff80;color:#dcc8ff}.category-btn:active{transform:scale(.92)}.category-btn.active{background:linear-gradient(135deg,#9a5cff,#6d38d6);color:white;border-color:transparent;box-shadow:0 5px 24px #7d46e659}
+.search-box{height:48px;border:1px solid #ffffff20;border-radius:12px;background:#0e0b20a6;backdrop-filter:blur(10px);display:flex;align-items:center;padding:0 15px;gap:11px;margin-bottom:23px}
+.search-box:focus-within{border-color:#a56effa6;box-shadow:0 0 0 3px #8b55f524}.search-icon{color:#a77ae8;font-size:19px}
+.search-box input{width:100%;background:transparent;outline:none;border:0;color:#fff;font-size:13px}.search-box input::placeholder{color:#7f7a99}
+.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.account-card{min-width:0;background:linear-gradient(160deg,#1e183ca8,#0e0b1eaa);border:1px solid #aa78ff33;border-radius:16px;overflow:hidden;backdrop-filter:blur(10px);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.account-card:hover{transform:translateY(-6px);border-color:#aa73ff8c;box-shadow:0 14px 42px #5a32c852}
+.account-image{width:100%;background:#100d20;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.account-image img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.account-image.no-image{min-height:150px;align-items:center;color:#81799f;font-size:12px}
+.account-content{padding:16px}
+.account-type{color:#b48cff;font-size:9px;letter-spacing:1px;font-weight:800;margin-bottom:8px}
+.account-title{font:700 17px/1.35 Outfit;margin-bottom:9px;overflow-wrap:anywhere}
+.account-description{font-size:11px;line-height:1.7;color:#aaa5c6;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:14px}
+.w{display:inline-block}
+.account-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ffffff12;padding-top:12px}
+.price-label{font-size:9px;color:var(--muted);margin-bottom:3px}.price{font:800 18px Outfit;color:#d8c0ff;overflow-wrap:anywhere}
+.buy-btn{display:flex;align-items:center;justify-content:center;padding:11px 13px;border-radius:9px;background:linear-gradient(135deg,#9a5cff,#6d38d6);font-size:10px;font-weight:800;white-space:nowrap;transition:transform .15s,filter .2s}
+.buy-btn:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.buy-btn:active{transform:scale(.92)}
+.empty{display:none;text-align:center;padding:55px 20px;border:1px dashed #a06eff4d;border-radius:14px;background:#0e0b2073;color:var(--muted)}
+.empty-icon{font-size:32px;margin-bottom:12px}.empty h3{color:white;font-size:15px;margin-bottom:7px}.empty p{font-size:12px}
+.status-message{padding:18px;border:1px solid var(--border);border-radius:12px;background:#120e26aa;color:var(--muted);font-size:12px;text-align:center}
+.footer{margin-top:65px;border-top:1px solid #ffffff14;padding:25px 0 35px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.footer-brand{font:800 13px Outfit}.footer-text{color:var(--muted);font-size:10px;margin-top:5px}.footer-right{color:#7f7a99;font-size:10px}
+@media(max-width:850px){.account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:110px}}
+@media(max-width:520px){.navbar{top:10px}.nav-pill{padding:5px 11px}.nav-pill.mini{padding:5px}.logo-icon{width:36px;height:36px;font-size:17px}.logo-text{font-size:13px;margin-left:9px}.nav-links{margin-left:10px;gap:0}.nav-link{padding:8px 9px;font-size:10px}.container{padding:0 16px}.hero{padding:100px 0 35px}.hero h1{font-size:43px}.stats{gap:8px;margin-bottom:36px}.stat-card{padding:14px 10px;border-radius:12px}.stat-label{font-size:8px}.stat-value{font-size:18px}.category-tabs{gap:7px}.category-btn{font-size:9px;padding:12px 4px}.account-grid{gap:11px}.account-content{padding:11px}.account-title{font-size:14px}.account-description{font-size:10px}.price{font-size:15px}.buy-btn{font-size:9px;padding:10px 8px}.section-title{font-size:21px}.footer{flex-direction:column;align-items:flex-start}}
+@media(max-width:360px){.account-grid{grid-template-columns:1fr}.category-btn{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="galaxy" aria-hidden="true"></div><canvas id="starfield" aria-hidden="true"></canvas>
+<nav class="navbar"><div class="nav-pill" id="navPill"><div class="logo-icon" id="logoBtn" role="button" aria-label="Menu">V</div><div class="nav-extra"><div class="logo-text">VORTEX <span>ACCOUNT</span></div><div class="nav-links"><a class="nav-link" href="#accounts">Stok Akun</a><a class="nav-link" href="https://wa.me/6287875761399" target="_blank" rel="noopener">Contact</a></div></div></div></nav>
+<main class="container">
+<section class="hero">
+<h1><span data-s>STOCK AKUN</span><br><span class="grad" data-s>VORTEX</span></h1>
+</section>
+<section class="stats">
+<div class="stat-card"><div class="stat-label" data-s>VERSION</div><div class="stat-value"><span data-s>V1.0</span></div></div>
+<div class="stat-card"><div class="stat-label" data-s>GAME CATEGORY</div><div class="stat-value"><span data-s>03</span></div></div>
+<div class="stat-card"><div class="stat-label" data-s>STORE STATUS</div><div class="stat-value"><span data-s>ONLINE</span></div></div>
+</section>
+<section id="accounts">
+<div class="category-tabs">
+<button class="category-btn active" data-category="all">SEMUA</button>
+<button class="category-btn" data-category="freefire">FREE FIRE</button>
+<button class="category-btn" data-category="mobilelegend">MOBILE LEGEND</button>
+<button class="category-btn" data-category="roblox">ROBLOX</button>
+</div>
+<div class="search-box"><div class="search-icon">⌕</div><input id="searchInput" type="search" placeholder="Cari nama atau deskripsi akun..." autocomplete="off"></div>
+<div class="account-grid" id="accountGrid" aria-live="polite"><div class="status-message">Memuat stok akun...</div></div>
+<div class="empty" id="emptyState"><div class="empty-icon">⌕</div><h3>Akun Tidak Ditemukan</h3><p>Coba kategori atau kata kunci yang berbeda.</p></div>
+</section>
+<footer class="footer"><div><div class="footer-brand">VORTEX <span>ACCOUNT STORE</span></div><div class="footer-text">Premium game account collection.</div></div><div class="footer-right">© 2026 Vortex Account Store</div></footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Starfield (ukuran 130% tinggi layar supaya aman saat parallax) */
+(()=>{const c=document.getElementById('starfield'),x=c.getContext('2d');let w,h,dpr,stars=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight*1.3;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(220,Math.floor(w*h/7000))},()=>({x:Math.random()*w,y:Math.random()*h,r:.4+Math.random()*1.2,s:2+Math.random()*8,a:.3+Math.random()*.6,p:Math.random()*6.28}))}
+function draw(t){x.clearRect(0,0,w,h);stars.forEach(s=>{if(!RM){s.x-=s.s*.0007*16;s.y+=s.s*.00025*16;if(s.x<0)s.x=w;if(s.y>h)s.y=0}x.fillStyle=`rgba(220,210,255,${s.a*(.65+.35*Math.sin(t/900+s.p))})`;x.beginPath();x.arc(s.x,s.y,s.r,0,Math.PI*2);x.fill()});if(!RM)requestAnimationFrame(draw)}
+resize();addEventListener('resize',resize);draw(0)})();
+
+/* Parallax latar: nebula & bintang bergerak beda kecepatan */
+if(!RM){
+ gsap.to('.galaxy',{yPercent:-6,ease:'none',scrollTrigger:{start:0,end:'max',scrub:1}});
+ gsap.to('#starfield',{yPercent:-9,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.5}});
+}
+
+/* Navbar: jadi logo saja saat scroll, klik logo untuk membuka lagi */
+(()=>{const pill=document.getElementById('navPill'),logo=document.getElementById('logoBtn');let open=false,last=scrollY;
+const upd=()=>pill.classList.toggle('mini',scrollY>60&&!open);
+addEventListener('scroll',()=>{if(open&&Math.abs(scrollY-last)>40)open=false;if(!open)last=scrollY;upd()},{passive:true});
+logo.addEventListener('click',()=>{if(scrollY<=60){scrollTo({top:0,behavior:'smooth'});return}open=!open;last=scrollY;upd()});
+pill.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',()=>{open=false;upd()}));upd()})();
+
+/* Scramble text */
+const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=?';
+function scramble(el,dur=1){
+ const t=el.dataset.text||(el.dataset.text=el.textContent);
+ if(RM){el.textContent=t;return}
+ const o={p:0};
+ return gsap.to(o,{p:1,duration:dur,ease:'none',
+  onStart(){el.style.visibility='visible'},
+  onUpdate(){const n=Math.floor(o.p*t.length);let s='';for(let i=0;i<t.length;i++){const ch=t[i];s+=(i<n||ch===' '||ch==='\n')?ch:CH[Math.random()*CH.length|0]}el.textContent=s},
+  onComplete(){el.textContent=t}})}
+document.querySelectorAll('[data-s]').forEach((el,i)=>{
+ el.dataset.text=el.textContent;
+ if(RM)return;
+ el.style.visibility='hidden';
+ ScrollTrigger.create({trigger:el,start:'top 92%',once:true,onEnter:()=>scramble(el,.9+Math.min(el.dataset.text.length,12)*.04).delay?.(0)})});
+if(!RM)gsap.from('.stat-card',{opacity:0,y:24,duration:.7,stagger:.12,ease:'power2.out',scrollTrigger:{trigger:'.stats',start:'top 92%',once:true}});
+
+/* Data & render */
+const API='/api/accounts',WA_NUMBER='6287875761399';
+const grid=document.getElementById('accountGrid'),empty=document.getElementById('emptyState'),search=document.getElementById('searchInput');
+let accounts=[],category='all',ctx=null,rt;
+const labels={freefire:'AKUN FREE FIRE',mobilelegend:'AKUN MOBILE LEGEND',roblox:'AKUN ROBLOX'};
+function rupiah(v){const s=String(v??'').trim();if(!s)return 'Hubungi admin';if(/^rp/i.test(s))return s;return 'Rp '+s}
+function splitWords(el){const t=el.textContent;el.textContent='';const out=[];t.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))el.append(p);else{const s=document.createElement('span');s.className='w';s.textContent=p;el.append(s);out.push(s)}});return out}
+function makeCard(a){
+ const card=document.createElement('article');card.className='account-card';
+ if(a.image){const wrap=document.createElement('div');wrap.className='account-image';const img=document.createElement('img');img.src=a.image;img.alt='Spek '+a.title;img.loading='lazy';img.onerror=()=>{wrap.remove();};img.onload=()=>{clearTimeout(rt);rt=setTimeout(()=>ScrollTrigger.refresh(),150)};wrap.append(img);card.append(wrap)}
+ else{const no=document.createElement('div');no.className='account-image no-image';no.textContent='IMAGE NOT AVAILABLE';card.append(no)}
+ const content=document.createElement('div');content.className='account-content';
+ const type=document.createElement('div');type.className='account-type';type.textContent=labels[a.type]||'AKUN GAME';
+ const title=document.createElement('h3');title.className='account-title';title.textContent=a.title||'Account';
+ const desc=document.createElement('p');desc.className='account-description';desc.textContent=a.description||'Tidak ada deskripsi.';
+ const bottom=document.createElement('div');bottom.className='account-bottom';
+ const priceWrap=document.createElement('div');const pl=document.createElement('div');pl.className='price-label';pl.textContent='HARGA';const price=document.createElement('div');price.className='price';price.textContent=rupiah(a.price);priceWrap.append(pl,price);
+ const buy=document.createElement('a');buy.className='buy-btn';buy.textContent='BELI SEKARANG ↗';
+ const msg=`Halo Admin Vortex, saya tertarik membeli akun berikut:\n\nNama: ${a.title}\nJenis: ${labels[a.type]||a.type}\nHarga: ${rupiah(a.price)}\n\nApakah akun ini masih tersedia?`;
+ buy.href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;buy.target='_blank';buy.rel='noopener noreferrer';
+ bottom.append(priceWrap,buy);content.append(type,title,desc,bottom);card.append(content);return card
+}
+/* Animasi kartu: gambar muncul, lalu teks per kata satu-satu (card sendiri dibiarkan untuk efek hover) */
+function animateCard(card){
+ const media=card.querySelector('.account-image'),type=card.querySelector('.account-type'),title=card.querySelector('.account-title'),desc=card.querySelector('.account-description'),bottom=card.querySelector('.account-bottom'),price=card.querySelector('.price');
+ const tw=splitWords(title),dw=splitWords(desc);
+ const tl=gsap.timeline({scrollTrigger:{trigger:card,start:'top 90%',once:true}});
+ if(media)tl.from(media,{opacity:0,y:30,duration:.7,ease:'power2.out'});
+ tl.from(type,{opacity:0,y:10,duration:.4},media?'-=.3':0)
+   .from(tw,{opacity:0,y:14,duration:.45,stagger:.07,ease:'power2.out'},'<.1')
+   .from(dw,{opacity:0,y:10,duration:.35,stagger:{each:.025,amount:1.1},ease:'power1.out'},'-=.2')
+   .from(bottom,{opacity:0,y:12,duration:.4},'-=.3')
+   .call(()=>scramble(price,.8),null,'<');
+}
+function render(){
+ ctx&&ctx.revert();grid.innerHTML='';
+ const q=search.value.trim().toLowerCase();
+ const shown=accounts.filter(a=>(category==='all'||a.type===category)&&(`${a.title||''} ${a.description||''} ${a.price||''}`).toLowerCase().includes(q));
+ shown.forEach(a=>grid.append(makeCard(a)));empty.style.display=shown.length?'none':'block';
+ if(!shown.length&&accounts.length===0)empty.querySelector('p').textContent='Belum ada stok akun yang tersedia.';
+ if(!RM)ctx=gsap.context(()=>{grid.querySelectorAll('.account-card').forEach(animateCard)},grid);
+ ScrollTrigger.refresh();
+}
+document.querySelectorAll('.category-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.category-btn').forEach(x=>x.classList.toggle('active',x===b));category=b.dataset.category;render()}));
+search.addEventListener('input',render);
+async function load(){try{const r=await fetch(API);const d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'API error');accounts=Array.isArray(d.accounts)?d.accounts:[];render()}catch(e){console.error(e);grid.innerHTML='<div class="status-message">Stok belum dapat dimuat. Silakan coba beberapa saat lagi.</div>'}}
+load();
+</script>
+</body>
+</html>
