@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#080614">
+<title>Admin — Vortex Account Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box} :root{--bg:#04030c;--panel:rgba(18,14,38,.82);--purple:#a366ff;--purple2:#7136d9;--text:#f5f2ff;--muted:#9a95b8;--border:rgba(150,120,255,.24)}
+body{min-height:100vh;background:radial-gradient(ellipse at 80% 5%,#46227b55,transparent 45%),radial-gradient(ellipse at 5% 90%,#164d8050,transparent 45%),linear-gradient(180deg,#05040f,#0a0719 60%,#060410);color:var(--text);font-family:Inter,sans-serif;padding:28px 16px 60px}
+a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+.wrap{max-width:1000px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.brand{font:800 20px Outfit}.brand span{color:var(--purple)}.top-link{font-size:11px;color:#cbb5ff;border:1px solid var(--border);padding:10px 13px;border-radius:9px;background:#15102b}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:22px;backdrop-filter:blur(14px);box-shadow:0 18px 60px #0005}
+h1{font:700 25px Outfit;margin-bottom:7px} .sub{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:22px}
+.field{margin-bottom:16px}.field label{display:block;font-size:11px;font-weight:700;color:#d7c8ff;margin-bottom:8px;letter-spacing:.3px}
+input,textarea,select{width:100%;background:#0b0918;border:1px solid #ffffff20;border-radius:10px;padding:13px;color:#fff;outline:none;font-size:12px}
+input:focus,textarea:focus,select:focus{border-color:#a56effa6;box-shadow:0 0 0 3px #8b55f524}textarea{min-height:110px;resize:vertical;line-height:1.6}select option{background:#15102b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px}
+.btn{border:0;border-radius:9px;padding:12px 16px;font-size:11px;font-weight:800;cursor:pointer;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,#9a5cff,#6d38d6);color:white}.btn-secondary{background:#21183d;border:1px solid var(--border);color:#d9c8ff}.btn-danger{background:#481c38;border:1px solid #b8497966;color:#ffc2d8}.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.message{display:none;padding:12px;border-radius:9px;font-size:11px;line-height:1.5;margin-bottom:15px}.message.ok{display:block;background:#123b2c;color:#9df0c4;border:1px solid #2b9568}.message.error{display:block;background:#401d2b;color:#ffc0ce;border:1px solid #a84660}
+.login{max-width:430px;margin:10vh auto}.hidden{display:none!important}
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:18px;align-items:start}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.list-head h2{font:700 18px Outfit}.count{font-size:10px;color:#c9b1ff}
+.account-row{padding:13px;border:1px solid #ffffff16;border-radius:12px;background:#0c091bbd;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.thumb{width:70px;height:70px;border-radius:8px;background:#211a36;overflow:hidden;flex-shrink:0;display:grid;place-items:center;color:#8d83a9;font-size:9px}
+.thumb img{width:100%;height:100%;object-fit:cover}.row-info{min-width:0;flex:1}.row-title{font:700 13px Outfit;overflow-wrap:anywhere}.row-meta{font-size:10px;color:var(--muted);margin-top:5px}.row-actions{display:flex;gap:6px;margin-top:8px}.row-actions button{padding:7px 9px;font-size:9px}
+.empty-list{font-size:11px;color:var(--muted);text-align:center;padding:25px 10px;border:1px dashed #ffffff24;border-radius:10px}
+.preview{display:none;margin-top:9px;max-width:100%;max-height:220px;border-radius:9px;border:1px solid var(--border)}
+@media(max-width:760px){.dashboard{grid-template-columns:1fr}.panel{padding:17px}.grid2{grid-template-columns:1fr}.top{align-items:flex-start}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">VORTEX <span>ACCOUNT STORE</span><div style="font:500 10px Inter;color:#9a95b8;margin-top:4px">ADMIN CONTROL PANEL</div></div><a class="top-link" href="/">← LIHAT WEBSITE</a></header>
+<section class="panel login" id="loginPanel">
+<h1>Admin Login.</h1><p class="sub">Masuk untuk mengelola stok akun Vortex Account Store.</p>
+<div class="message" id="loginMessage"></div>
+<form id="loginForm"><div class="field"><label>PASSWORD ADMIN</label><input id="password" type="password" placeholder="Masukkan password admin" autocomplete="current-password" required></div><button class="btn btn-primary" style="width:100%">MASUK PANEL ADMIN</button></form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="dashboard">
+<div class="panel">
+<h1 id="formHeading">Tambah Stok Akun.</h1><p class="sub">Isi informasi akun. Gambar menggunakan URL dan ditampilkan mengikuti rasio asli gambar.</p>
+<div class="message" id="formMessage"></div>
+<form id="accountForm">
+<div class="field"><label>GAMBAR SPEK AKUN (URL)</label><input id="image" type="url" placeholder="https://contoh.com/gambar-akun.jpg" required><img id="imagePreview" class="preview" alt="Preview gambar akun"></div>
+<div class="field"><label>JUDUL / NAMA AKUN</label><input id="title" maxlength="100" placeholder="Contoh: FF Sultan 80+ Skin" required></div>
+<div class="field"><label>JENIS AKUN</label><select id="type" required><option value="freefire">Akun Free Fire</option><option value="mobilelegend">Akun Mobile Legend</option><option value="roblox">Akun Roblox</option></select></div>
+<div class="field"><label>DESKRIPSI / SPEK AKUN</label><textarea id="description" maxlength="3000" placeholder="Tuliskan detail dan spek akun..." required></textarea></div>
+<div class="field"><label>HARGA (RUPIAH)</label><input id="price" maxlength="40" placeholder="Contoh: 150.000" required></div>
+<div class="actions"><button class="btn btn-primary" id="saveBtn">+ TAMBAH AKUN</button><button class="btn btn-secondary hidden" type="button" id="cancelEdit">BATAL EDIT</button><button class="btn btn-secondary" type="reset" id="resetBtn">RESET FORM</button></div>
+</form>
+</div>
+<div class="panel">
+<div class="list-head"><h2>Stok Akun</h2><span class="count" id="stockCount">0 ITEM</span></div>
+<div id="accountList"><div class="empty-list">Memuat stok...</div></div>
+<div class="actions"><button class="btn btn-secondary" id="logoutBtn">KELUAR DARI ADMIN</button></div>
+</div>
+</div>
+</section>
+</div>
+<script>
+const API='/api/accounts',KEY='vortex_admin_password';
+const $=id=>document.getElementById(id);
+let password=sessionStorage.getItem(KEY)||'',items=[],editingId=null;
+const typeNames={freefire:'Free Fire',mobilelegend:'Mobile Legend',roblox:'Roblox'};
+function message(el,text,type='ok'){el.textContent=text;el.className='message '+type}
+function hideMessage(el){el.className='message';el.textContent=''}
+async function api(method,body){const r=await fetch(API,{method,headers:{'Content-Type':'application/json','x-admin-password':password},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({success:false,message:'Respons server tidak valid'}));if(!r.ok||!d.success)throw Error(d.message||'Permintaan gagal');return d}
+function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadItems()}
+function showLogin(){ $('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
+async function login(p){password=p;try{await api('GET');sessionStorage.setItem(KEY,password);showDashboard()}catch(e){password='';sessionStorage.removeItem(KEY);message($('loginMessage'),e.message,'error')}}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();hideMessage($('loginMessage'));login($('password').value)});
+async function loadItems(){try{const d=await api('GET');items=d.accounts||[];renderList()}catch(e){if(/password|admin|unauthorized/i.test(e.message)){sessionStorage.removeItem(KEY);password='';showLogin();message($('loginMessage'),'Sesi admin berakhir. Silakan login kembali.','error')}else{$('accountList').innerHTML='<div class="empty-list">'+e.message+'</div>'}}}
+function renderList(){ $('stockCount').textContent=items.length+' ITEM';const list=$('accountList');list.innerHTML='';if(!items.length){list.innerHTML='<div class="empty-list">Belum ada stok akun. Tambahkan akun melalui form.</div>';return}
+items.forEach(a=>{const row=document.createElement('div');row.className='account-row';const thumb=document.createElement('div');thumb.className='thumb';if(a.image){const img=document.createElement('img');img.src=a.image;img.alt='';img.onerror=()=>thumb.textContent='NO IMAGE';thumb.append(img)}else thumb.textContent='NO IMAGE';
+const info=document.createElement('div');info.className='row-info';const title=document.createElement('div');title.className='row-title';title.textContent=a.title;const meta=document.createElement('div');meta.className='row-meta';meta.textContent=(typeNames[a.type]||a.type)+' • Rp '+a.price;info.append(title,meta);
+const actions=document.createElement('div');actions.className='row-actions';const edit=document.createElement('button');edit.className='btn btn-secondary';edit.textContent='EDIT';edit.addEventListener('click',()=>editItem(a.id));const del=document.createElement('button');del.className='btn btn-danger';del.textContent='HAPUS';del.addEventListener('click',()=>deleteItem(a.id));actions.append(edit,del);info.append(actions);row.append(thumb,info);list.append(row)})}
+$('accountForm').addEventListener('submit',async e=>{e.preventDefault();hideMessage($('formMessage'));const data={image:$('image').value.trim(),title:$('title').value.trim(),type:$('type').value,description:$('description').value.trim(),price:$('price').value.trim()};
+if(!data.title||!data.description||!data.price){message($('formMessage'),'Lengkapi semua data wajib.','error');return}
+$('saveBtn').disabled=true;$('saveBtn').textContent='MENYIMPAN...';
+try{if(editingId){await api('PUT',{id:editingId,...data});message($('formMessage'),'Data akun berhasil diperbarui.')}else{await api('POST',data);message($('formMessage'),'Akun berhasil ditambahkan ke stok.')}resetForm(false);await loadItems()}catch(err){message($('formMessage'),err.message,'error')}finally{$('saveBtn').disabled=false;$('saveBtn').textContent=editingId?'SIMPAN PERUBAHAN':'+ TAMBAH AKUN'}});
+function editItem(id){const a=items.find(x=>x.id===id);if(!a)return;editingId=id;$('image').value=a.image||'';$('title').value=a.title;$('type').value=a.type;$('description').value=a.description;$('price').value=a.price;$('formHeading').textContent='Edit Stok Akun.';$('saveBtn').textContent='SIMPAN PERUBAHAN';$('cancelEdit').classList.remove('hidden');updatePreview();window.scrollTo({top:0,behavior:'smooth'})}
+async function deleteItem(id){const a=items.find(x=>x.id===id);if(!a||!confirm('Hapus akun "'+a.title+'"? Tindakan ini tidak bisa dibatalkan.'))return;try{await api('DELETE',{id});await loadItems()}catch(e){alert(e.message)}}
+function resetForm(clearMessage=true){editingId=null;$('accountForm').reset();$('formHeading').textContent='Tambah Stok Akun.';$('saveBtn').textContent='+ TAMBAH AKUN';$('cancelEdit').classList.add('hidden');$('imagePreview').style.display='none';if(clearMessage)hideMessage($('formMessage'))}
+$('cancelEdit').addEventListener('click',()=>resetForm());$('resetBtn').addEventListener('click',()=>setTimeout(()=>resetForm(),0));
+$('image').addEventListener('input',updatePreview);function updatePreview(){const v=$('image').value.trim(),p=$('imagePreview');if(/^https?:\\/\\//i.test(v)){p.src=v;p.style.display='block'}else p.style.display='none'}
+$('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem(KEY);password='';showLogin()});
+if(password)showDashboard();else showLogin();
+</script>
+</body></html>
